@@ -30,13 +30,12 @@ function isMention(word) {
   return word[0] === '@'
 }
 
+// (http://|https://)host[:port][/path][?query][#fragment]
+const LinkPattern =
+  /^(?:https?:\/\/[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)*|(?:[\p{L}\p{N}_-]+\.)+\p{L}{2,})(?::\d+)?(?:[/?#]\S*)?$/iu
+
 function isLink(word) {
-  word = word.toLowerCase()
-  return (
-    word.startsWith('http://') ||
-    word.startsWith('https://') ||
-    word.startsWith('www.')
-  )
+  return LinkPattern.test(word)
 }
 
 function isEmoji(word) {
