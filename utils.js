@@ -33,10 +33,12 @@ function isMention(word) {
 function isLink(word) {
   word = word.toLowerCase()
   if (word.startsWith('http://') || word.startsWith('https://')) {
-    return word.split('.').length >= 2
+    const parts = word.split('.')
+    return parts.length >= 2 && parts.every(Boolean)
   }
   if (word.startsWith('www.')) {
-    return word.split('.').length >= 3
+    const parts = word.split('.')
+    return parts.length >= 3 && parts.every(Boolean)
   }
   return false
 }
