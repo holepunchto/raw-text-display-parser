@@ -1,6 +1,7 @@
 const test = require('brittle')
 
 const { makeParser, linkDisplay } = require('./helpers')
+const { isLink } = require('../utils')
 
 test('setLink creates http-link display entry', (t) => {
   const p = makeParser()
@@ -139,4 +140,72 @@ test('resync fires onlink for all links mixed with plain text', (t) => {
   t.is(links.length, 2)
   t.is(links[0], link1)
   t.is(links[1], link2)
+})
+
+test('isLink accepts well-formed links', (t) => {
+  const links = [
+    'http://example.com',
+    'https://example.com',
+    'HTTPS://Example.COM',
+    'www.example.com',
+    'https://sub.domain.example.com',
+    'https://example.com/',
+    'https://example.com/path/to/page.html',
+    'https://example.com/path?query=1&other=two#hash',
+    'https://example.com?query=1',
+    'https://example.com#hash',
+    'https://example.com:8080/path',
+    'http://127.0.0.1',
+    'https://my-site.example.com',
+    'https://münchen.de'
+  ]
+
+  for (const link of links) t.ok(isLink(link), link)
+})
+
+test('isLink rejects malformed links', (t) => {
+  const words = [
+    '',
+    'http',
+    'http://',
+    'https://',
+    'www',
+    'www.',
+    'https://???',
+    'https:///path',
+    'https://?query',
+    'https://:8080',
+    'ftp://example.com',
+    'xhttps://example.com',
+    'example',
+    'example.',
+    '.com',
+    'example..com',
+    'example.c',
+    'example.123',
+    '1.5',
+    '127.0.0.1',
+    'e.g.',
+    'user@example.com',
+    'example.com,',
+    '(https://example.com)'
+  ]
+
+  for (const word of words) t.absent(isLink(word), word)
+})
+
+test('malformed links are not marked as links', (t) => {
+  const p = makeParser()
+
+  p.resync('https:// www. https://??? v1.5 https://example.com')
+
+  t.alike(p.display, [linkDisplay(31, 'https://example.com')])
+})
+
+test('link without scheme', (t) => {
+  const p = makeParser()
+
+  p.resync('see example.com and abc.xyz/path now')
+
+  t.alike(p.display, [])
 })

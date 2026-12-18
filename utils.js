@@ -32,11 +32,15 @@ function isMention(word) {
 
 function isLink(word) {
   word = word.toLowerCase()
-  return (
-    word.startsWith('http://') ||
-    word.startsWith('https://') ||
-    word.startsWith('www.')
-  )
+  if (word.startsWith('http://') || word.startsWith('https://')) {
+    const parts = word.split('.')
+    return parts.length >= 2 && parts.every(Boolean)
+  }
+  if (word.startsWith('www.')) {
+    const parts = word.split('.')
+    return parts.length >= 3 && parts.every(Boolean)
+  }
+  return false
 }
 
 function isEmoji(word) {
